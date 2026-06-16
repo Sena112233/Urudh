@@ -1,34 +1,33 @@
--- Sena Hub - Orion UI & Anti-Glitch Safe Harvest
-local OrionLib = loadstring(game:HttpGet(('https://raw.githubusercontent.com/shlexware/Orion/main/source')))()
+-- Rayfield UI - Sena Hub Official Anti-Glitch
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
 
-local Window = OrionLib:MakeWindow({
-    Name = "Sena Hub", 
-    HidePremium = true, 
-    SaveConfig = false, 
-    ConfigFolder = "SenaConfig",
-    IntroText = "Sena Premium Loading..."
+local Window = Rayfield:CreateWindow({
+   Name = "Sena Hub",
+   LoadingTitle = "Premium Farming System",
+   LoadingSubtitle = "by AI Collaborator",
+   ConfigurationSaving = {
+      Enabled = false
+   },
+   KeySystem = false
 })
 
-local MainTab = Window:MakeTab({
-    Name = "Farming",
-    Icon = "rbxassetid://4483345998",
-    Premium = false
-})
+local MainTab = Window:CreateTab("Main Farming", 4483345998) -- Title and Icon
 
 _G.AutoHarvest = false
 
-MainTab:AddToggle({
-    Name = "Auto Harvest My Garden",
-    Default = false,
-    Callback = function(Value)
-        _G.AutoHarvest = Value
-    end    
+local Toggle = MainTab:CreateToggle({
+   Name = "Auto Harvest My Garden",
+   CurrentValue = false,
+   Flag = "HarvestFlag", 
+   Callback = function(Value)
+      _G.AutoHarvest = Value
+   end,
 })
 
--- لۆجیکی پێشکەوتوو بۆ ڕێگریکردن لە کردنەوەی بەشی سکین و تێکچوونی یارییەکە
+-- لۆجیکی دروێنەکردنی ١٠٠٪ پارێزراو بۆ ئەوەی بەشی سکین نەکاتەوە
 task.spawn(function()
     while true do
-        task.wait(0.25)
+        task.wait(0.3)
         if _G.AutoHarvest then
             local player = game.Players.LocalPlayer
             local char = player.Character
@@ -36,28 +35,27 @@ task.spawn(function()
                 for _, obj in pairs(workspace:GetDescendants()) do
                     if _G.AutoHarvest == false then break end
                     
-                    -- تەنها پشکنین بۆ ئەو بەشانە دەکات کە کاری دروێنەکردن دەکەن
+                    -- تەنها کار لەسەر ئەو بەشانە دەکات کە لە نزیکت پاشکۆی دروێنەیان هەیە
                     if obj:IsA("ProximityPrompt") then
-                        -- دڵنیابوونەوە لەوەی تەنها بەشی Harvest داگیرساوە نەک Skin یان شتی تر
-                        local objectName = obj.ObjectText:lower()
-                        local actionName = obj.ActionText:lower()
+                        local objText = obj.ObjectText:lower()
+                        local actText = obj.ActionText:lower()
                         
-                        if objectName:find("harvest") or actionName:find("harvest") or objectName == "" then
+                        -- لێرەدا ڕێگری تەواو دەکات لە کلیککردن لەسەر Skin یان گۆڕینی ڕووەک
+                        if (objText:find("harvest") or actText:find("harvest") or objText == "") and not objText:find("skin") then
                             local parentPart = obj.Parent
                             if parentPart and parentPart:IsA("BasePart") then
                                 local distance = (char.HumanoidRootPart.Position - parentPart.Position).Magnitude
-                                -- تەنها مەودای نزیک لە خۆت (ناو گاردنی خۆت)
-                                if distance <= 30 then
+                                -- تەنها مەودای نزیک (گاردنی خۆت)
+                                if distance <= 28 then
                                     fireproximityprompt(obj)
                                 end
                             end
                         end
                     elseif obj:IsA("ClickDetector") then
-                        -- ئەگەر کلیک دیتێکتەر بوو، دڵنیادەبێتەوە کە ناوی مۆدێلەکە هی گۆڕینی سکین نییە
                         local parentPart = obj.Parent
                         if parentPart and parentPart:IsA("BasePart") and not parentPart.Name:lower():find("skin") then
                             local distance = (char.HumanoidRootPart.Position - parentPart.Position).Magnitude
-                            if distance <= 30 then
+                            if distance <= 28 then
                                 fireclickdetector(obj)
                             end
                         end
@@ -68,44 +66,38 @@ task.spawn(function()
     end
 end)
 
--- دروستکردنی دوگمەی سەر شاشە بۆ کردنەوە و داخستن بە دیزاینێکی زۆر جوان
+-- دروستکردنی دوگمەی سەر شاشە بۆ کردنەوە و داخستن بە سیستمێکی جیاواز
 local CoreGui = game:GetService("CoreGui")
-if CoreGui:FindFirstChild("SenaOrionGui") then
-    CoreGui.SenaOrionGui:Destroy()
+if CoreGui:FindFirstChild("SenaMobileBtn") then
+    CoreGui.SenaMobileBtn:Destroy()
 end
 
 local ScreenGui = Instance.new("ScreenGui", CoreGui)
-ScreenGui.Name = "SenaOrionGui"
+ScreenGui.Name = "SenaMobileBtn"
 
 local ToggleBtn = Instance.new("TextButton", ScreenGui)
-ToggleBtn.Size = UDim2.new(0, 110, 0, 45)
-ToggleBtn.Position = UDim2.new(0, 15, 0.3, 0)
+ToggleBtn.Size = UDim2.new(0, 95, 0, 40)
+ToggleBtn.Position = UDim2.new(0, 20, 0.25, 0)
 ToggleBtn.Text = "Sena Menu"
-ToggleBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-ToggleBtn.TextColor3 = Color3.fromRGB(0, 150, 255) -- ڕەنگی نووسینی شین بۆ جوانی
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+ToggleBtn.TextColor3 = Color3.fromRGB(0, 160, 255)
 ToggleBtn.Font = Enum.Font.GothamBold
-ToggleBtn.TextSize = 14
-ToggleBtn.BorderSizePixel = 0
-ToggleBtn.ClipsDescendants = true
-
--- دروستکردنی لێواری خڕ بۆ دوگمەکە
-local UICorner = Instance.new("UICorner", ToggleBtn)
-UICorner.CornerRadius = UDim.new(0, 8)
-
+ToggleBtn.TextSize = 13
 ToggleBtn.Active = true
 ToggleBtn.Draggable = true
 
--- باشترین سیستم بۆ کردنەوە و داخستن بێ هیچ کێشەیەک
+local UICorner = Instance.new("UICorner", ToggleBtn)
+UICorner.CornerRadius = UDim.new(0, 6)
+
+-- سیستمێکی جێگیر بۆ دڵنیابوونەوە لە کردنەوە و داخستن بە دوگمەکە
 ToggleBtn.MouseButton1Click:Connect(function()
-    local cGui = game:GetService("CoreGui")
-    local orionFrame = cGui:FindFirstChild("Orion")
-    if orionFrame then
-        for _, v in pairs(orionFrame:GetChildren()) do
-            if v:IsA("Frame") then
-                v.Visible = not v.Visible
+    local rGui = game:GetService("CoreGui")
+    local rayfieldFrame = rGui:FindFirstChild("Rayfield") or rGui:FindFirstChild("Sena Hub")
+    if rayfieldFrame then
+        for _, frame in pairs(rayfieldFrame:GetChildren()) do
+            if frame:IsA("Frame") or frame.Name == "Main" then
+               frame.Visible = not frame.Visible
             end
         end
     end
 end)
-
-OrionLib:Init()
